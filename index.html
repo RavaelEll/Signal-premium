@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIGNAL BY ELL | Premium Trading Signals</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a0f;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+        
+        .font-orbitron {
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        .bg-grid {
+            background-image: 
+                linear-gradient(rgba(255, 215, 0, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 215, 0, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .glass-card {
+            background: rgba(18, 18, 26, 0.9);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 215, 0, 0.1);
+        }
+        
+        .signal-active {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.1), transparent);
+            border-left: 4px solid #00ff88;
+        }
+        
+        .signal-closed-tp {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.15), transparent);
+            border-left: 4px solid #00ff88;
+        }
+        
+        .signal-closed-sl {
+            background: linear-gradient(135deg, rgba(255, 0, 68, 0.15), transparent);
+            border-left: 4px solid #ff0044;
+        }
+        
+        .badge-buy {
+            background: rgba(0, 255, 136, 0.2);
+            color: #00ff88;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+        }
+        
+        .badge-sell {
+            background: rgba(255, 0, 68, 0.2);
+            color: #ff0044;
+            border: 1px solid rgba(255, 0, 68, 0.3);
+        }
+        
+        .btn-gold {
+            background: linear-gradient(135deg, #ffd700, #ffaa00);
+            box-shadow: 0 4px 20px rgba(255, 215, 0, 0.3);
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-gold:hover {
+            box-shadow: 0 6px 30px rgba(255, 215, 0, 0.5);
+            transform: translateY(-2px);
+        }
+        
+        .btn-dana {
+            background: linear-gradient(135deg, #0081FF, #0056CC);
+            box-shadow: 0 4px 20px rgba(0, 129, 255, 0.3);
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-dana:hover {
+            box-shadow: 0 6px 30px rgba(0, 129, 255, 0.5);
+            transform: translateY(-2px);
+        }
+        
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .modal-overlay.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: #1a1a2e;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 24px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .payment-tab {
+            flex: 1;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            background: transparent;
+            border: none;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .payment-tab.active {
+            background: rgba(255, 215, 0, 0.1);
+            color: #ffd700;
+            border-bottom: 2px solid #ffd700;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .tab-btn {
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: 1px solid transparent;
+            background: rgba(255, 255, 255, 0.05);
+            color: #666;
+            cursor: pointer;
+        }
+        
+        .tab-btn.active {
+            background: rgba(255, 215, 0, 0.2);
+            border-color: #ffd700;
+            color: #ffd700;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            background: #ffd700;
+            color: #000;
+            padding: 16px 24px;
+            border-radius: 12px;
+            font-weight: 700;
+            z-index: 200;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            box-shadow: 0 10px 40px rgba(255, 215, 0, 0.3);
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #ffd700, #ffaa00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .mobile-menu {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.98);
+            z-index: 90;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            padding: 24px;
+        }
+        
+        .mobile-menu.open {
+            transform: translateX(0);
+        }
+        
+        @media (min-width: 768px) {
+            .desktop-nav {
+                display: flex !important;
+            }
+            .mobile-toggle {
+                display: none !important;
+            }
+        }
+        
+        @media (max-width: 767px) {
+            .desktop-nav {
+                display: none !important;
+            }
+            .mobile-toggle {
+                display: flex !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background -->
+    <div class="bg-grid"></div>
+    
+    <!-- Notification -->
+    <div id="notification" class="notification"></div>
+    
+    <!-- Payment Modal -->
+    <div id="paymentModal" class="modal-overlay">
+        <div class="modal-content">
+            <div style="display: flex; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                <button class="payment-tab active" onclick="switchTab('qris')" id="tabQris">QRIS</button>
+                <button class="payment-tab" onclick="switchTab('dana')" id="tabDana" style="color: #0081FF;">DANA</button>
+            </div>
+            
+            <!-- QRIS Content -->
+            <div id="contentQris" style="padding: 30px;">
+                <div style="background: linear-gradient(135deg, #ff0000, #cc0000); margin: -30px -30px 20px; padding: 20px; text-align: center; color: white;">
+                    <h3 class="font-orbitron" style="font-size: 20px; font-weight: 700; margin-bottom: 4px;">PEMBAYARAN QRIS</h3>
+                    <p style="font-size: 14px; opacity: 0.9;">Scan untuk berlangganan</p>
+                </div>
+                
+                <div style="background: white; padding: 20px; border-radius: 16px; text-align: center; margin-bottom: 20px;">
+                    <div style="width: 100%; height: 250px; background: #f5f5f5; display: flex; align-items: center; justify-content: center; border-radius: 8px; border: 2px dashed #ddd;">
+                        <div style="text-align: center;">
+                            <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="1.5" style="margin: 0 auto 15px;">
+                                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                                <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                            </svg>
+                            <p style="color: #333; font-size: 14px; font-weight: bold; margin-bottom: 8px;">QRIS CODE</p>
+                            <p style="color: #000; font-weight: 700; font-size: 16px; margin-bottom: 4px;">RAVAEL AFRILIANTO</p>
+                            <p style="color: #666; font-size: 12px;">ID1026483660340</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <div style="display: flex; justify-content: space-between; padding: 14px; background: rgba(255,255,255,0.05); border-radius: 10px; margin-bottom: 10px;">
+                        <span style="color: #888; font-size: 14px;">Nama</span>
+                        <span style="font-weight: 600; font-size: 14px;">RAVAEL AFRILIANTO</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 14px; background: rgba(255,255,255,0.05); border-radius: 10px; margin-bottom: 10px;">
+                        <span style="color: #888; font-size: 14px;">NMID</span>
+                        <span style="font-family: monospace; font-size: 13px; color: #ccc;">ID1026483660340</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 14px; background: rgba(255,215,0,0.1); border: 1px solid rgba(255,215,0,0.3); border-radius: 10px;">
+                        <span style="color: #ffd700; font-size: 14px; font-weight: 600;">Total</span>
+                        <span class="font-orbitron" style="font-size: 24px; font-weight: 700; color: #ffd700;" id="qrisAmount">$49.00</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- DANA Content -->
+            <div id="contentDana" class="hidden" style="padding: 30px;">
+                <div style="background: linear-gradient(135deg, #0081FF, #0056CC); margin: -30px -30px 20px; padding: 20px; text-align: center; color: white;">
+                    <h3 class="font-orbitron" style="font-size: 20px; font-weight: 700; margin-bottom: 4px;">PEMBAYARAN DANA</h3>
+                    <p style="font-size: 14px; opacity: 0.9;">Transfer ke e-wallet DANA</p>
+                </div>
+                
+                <div style="background: linear-gradient(135deg, rgba(0,129,255,0.1), rgba(0,86,204,0.05)); border: 2px solid rgba(0,129,255,0.3); border-radius: 16px; padding: 30px; text-align: center; margin-bottom: 20px;">
+                    <div style="width: 70px; height: 70px; background: linear-gradient(135deg, #0081FF, #0056CC); border-radius: 16px; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-weight: 900; font-size: 32px; color: white;">D</div>
+                    <p style="color: #888; font-size: 14px; margin-bottom: 10px;">Nomor DANA</p>
+                    <p class="font-orbitron" style="font-size: 32px; font-weight: 700; color: #0081FF; letter-spacing: 2px; margin-bottom: 10px;">0856-2464-1506</p>
+                    <p style="color: white; font-weight: 600; font-size: 16px; margin-bottom: 20px;">Ravael Afrilianto</p>
+                    <button onclick="copyNumber()" id="copyBtn" style="padding: 12px 24px; background: rgba(0,129,255,0.2); border: 1px solid rgba(0,129,255,0.3); border-radius: 10px; color: #0081FF; font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font-weight: 600;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        <span id="copyText">Salin Nomor</span>
+                    </button>
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <div style="display: flex; justify-content: space-between; padding: 14px; background: rgba(255,255,255,0.05); border-radius: 10px; margin-bottom: 10px;">
+                        <span style="color: #888; font-size: 14px;">Metode</span>
+                        <span style="font-weight: 600; color: #0081FF; font-size: 14px;">DANA E-Wallet</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 14px; background: rgba(0,129,255,0.1); border: 1px solid rgba(0,129,255,0.3); border-radius: 10px;">
+                        <span style="color: #0081FF; font-size: 14px; font-weight: 600;">Total Transfer</span>
+                        <span class="font-orbitron" style="font-size: 24px; font-weight: 700; color: #0081FF;" id="danaAmount">$49.00</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Footer -->
+            <div style="padding: 0 30px 30px;">
+                <div style="display: flex; gap: 12px;">
+                    <button onclick="confirmPayment()" class="btn-gold" style="flex: 1; padding: 16px; border-radius: 12px; font-weight: 700; color: #000; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                        Sudah Bayar
+                    </button>
+                    <button onclick="closeModal()" style="flex: 1; padding: 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2); background: transparent; color: white; font-weight: 600; font-size: 15px; cursor: pointer;">
+                        Batal
+                    </button>
+                </div>
+                <p style="text-align: center; font-size: 13px; color: #666; margin-top: 20px;">
+                    Konfirmasi via WhatsApp: <a href="https://wa.me/6285624641506" target="_blank" style="color: #00ff88; text-decoration: none; font-weight: 600;">0856-2464-1506</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav style="position: fixed; top: 0; left: 0; right: 0; z-index: 50; background: rgba(18,18,26,0.95); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,215,0,0.1);">
+        <div style="max-width: 1400px; margin: 0 auto; padding: 0 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; height: 80px;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <div style="width: 48px; height: 48px; background: linear-gradient(135deg, #ffd700, #ffaa00); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                        <span class="font-orbitron" style="font-size: 24px; font-weight: 900; color: #000;">E</span>
+                    </div>
+                    <div>
+                        <h1 class="font-orbitron" style="font-size: 20px; font-weight: 700; letter-spacing: 1px;">SIGNAL BY ELL</h1>
+                        <p style="font-size: 11px; color: #888; letter-spacing: 2px;">PREMIUM TRADING</p>
+                    </div>
+                </div>
+                
+                <div class="desktop-nav" style="align-items: center; gap: 32px;">
+                    <a href="#dashboard" style="color: #ffd700; font-size: 14px; font-weight: 600; text-decoration: none;">DASHBOARD</a>
+                    <a href="#signals" style="color: #888; font-size: 14px; font-weight: 500; text-decoration: none; transition: 0.3s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#888'">SIGNALS</a>
+                    <a href="#history" style="color: #888; font-size: 14px; font-weight: 500; text-decoration: none; transition: 0.3s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#888'">HISTORY</a>
+                    <a href="#performance" style="color: #888; font-size: 14px; font-weight: 500; text-decoration: none; transition: 0.3s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#888'">PERFORMANCE</a>
+                </div>
+                
+                <div class="desktop-nav" style="align-items: center; gap: 16px;">
+                    <div style="display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: rgba(0,0,0,0.3); border: 1px solid rgba(0,255,136,0.3); border-radius: 20px;">
+                        <div style="width: 8px; height: 8px; background: #00ff88; border-radius: 50%; animation: pulse 2s infinite;"></div>
+                        <span style="font-size: 12px; color: #00ff88; font-weight: 600;">LIVE</span>
+                    </div>
+                    <button onclick="openModal(49)" class="btn-gold" style="padding: 12px 24px; border-radius: 24px; font-weight: 700; color: #000; font-size: 14px;">
+                        JOIN VIP
+                    </button>
+                </div>
+                
+                <button onclick="toggleMobileMenu()" class="mobile-toggle" style="background: none; border: none; color: white; cursor: pointer; padding: 8px;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="mobile-menu">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 48px;">
+            <span class="font-orbitron" style="font-size: 20px; font-weight: 700;">SIGNAL BY ELL</span>
+            <button onclick="toggleMobileMenu()" style="background: none; border: none; color: white; cursor: pointer; padding: 8px;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 32px;">
+            <a href="#dashboard" onclick="toggleMobileMenu()" style="color: #ffd700; font-size: 24px; font-weight: 700; text-decoration: none;" class="font-orbitron">DASHBOARD</a>
+            <a href="#signals" onclick="toggleMobileMenu()" style="color: #888; font-size: 24px; font-weight: 700; text-decoration: none;" class="font-orbitron">SIGNALS</a>
+            <a href="#history" onclick="toggleMobileMenu()" style="color: #888; font-size: 24px; font-weight: 700; text-decoration: none;" class="font-orbitron">HISTORY</a>
+            <a href="#performance" onclick="toggleMobileMenu()" style="color: #888; font-size: 24px; font-weight: 700; text-decoration: none;" class="font-orbitron">PERFORMANCE</a>
+        </div>
+        <div style="margin-top: auto;">
+            <button onclick="openModal(49); toggleMobileMenu();" class="btn-gold" style="width: 100%; padding: 16px; border-radius: 12px; font-weight: 700; color: #000; font-size: 16px;">
+                JOIN VIP NOW
+            </button>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section id="dashboard" style="padding-top: 120px; padding-bottom: 80px; position: relative; z-index: 10;">
+        <div style="max-width: 1400px; margin: 0 auto; padding: 0 24px;">
+            <div style="text-align: center; margin-bottom: 64px;">
+                <div style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; background: rgba(255,215,0,0.1); border: 1px solid rgba(255,215,0,0.2); border-radius: 20px; margin-bottom: 24px;">
+                    <span style="width: 8px; height: 8px; background: #ffd700; border-radius: 50%; animation: pulse 2s infinite;"></span>
+                    <span style="font-size: 13px; color: #ffd700; font-weight: 600; letter-spacing: 1px;">AUTO SIGNAL EVERY 15 MINUTES</span>
+                </div>
+                
+                <h1 class="font-orbitron" style="font-size: clamp(40px, 8vw, 80px); font-weight: 900; margin-bottom: 24px; line-height: 1.1;">
+                    <span class="gradient-text">SIGNAL</span><br>
+                    <span style="color: white;">BY ELL</span>
+                </h1>
+                
+                <p style="font-size: 18px; color: #888; max-width: 600px; margin: 0 auto 40px; line-height: 1.6;">
+                    Sinyal trading otomatis setiap 15 menit. TP/SL tercapai? Langsung pindah ke riwayat otomatis.
+                </p>
+                
+                <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
+                    <button onclick="openModal(49)" class="btn-gold" style="padding: 16px 32px; border-radius: 30px; font-weight: 700; color: #000; font-size: 16px; display: flex; align-items: center; gap: 8px;">
+                        START VIP NOW
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    </button>
+                    <button onclick="document.getElementById('signals').scrollIntoView({behavior: 'smooth'})" style="padding: 16px 32px; border-radius: 30px; border: 1px solid rgba(255,215,0,0.3); background: transparent; color: white; font-weight: 600; font-size: 16px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: 0.3s;" onmouseover="this.style.background='rgba(255,215,0,0.1)'" onmouseout="this.style.background='transparent'">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                        VIEW SIGNALS
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Stats -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px;">
+                <div class="glass-card" style="padding: 24px; border-radius: 16px; text-align: center;">
+                    <div class="font-orbitron" style="font-size: 32px; font-weight: 700; color: #00ff88; margin-bottom: 8px;">87%</div>
+                    <div style="font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 1px;">Win Rate</div>
+                </div>
+                <div class="glass-card" style="padding: 24px; border-radius: 16px; text-align: center;">
+                    <div class="font-orbitron" style="font-size: 32px; font-weight: 700; color: #ffd700; margin-bottom: 8px;" id="statTotal">0</div>
+                    <div style="font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 1px;">Total Signals</div>
+                </div>
+                <div class="glass-card" style="padding: 24px; border-radius: 16px; text-align: center;">
+                    <div class="font-orbitron" style="font-size: 32px; font-weight: 700; color: #00d4ff; margin-bottom: 8px;" id="statActive">0</div>
+                    <div style="font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 1px;">Active Now</div>
+                </div>
+                <div class="glass-card" style="padding: 24px; border-radius: 16px; text-align: center;">
+                    <div class="font-orbitron" style="font-size: 32px; font-weight: 700; color: #b829dd; margin-bottom: 8px;">15</div>
+                    <div style="font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 1px;">Min Interval</div>
+                </div>
+            </div>
+            
+            <!-- Countdown -->
+            <div style="text-align: center;">
+                <div class="glass-card" style="display: inline-flex; align-items: center; gap: 16px; padding: 20px 32px; border-radius: 16px;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffd700" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                    <div style="text-align: left;">
+                        <p style="font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;">Next Signal In</p>
+                        <p class="font-orbitron" style="font-size: 24px; font-weight: 700; color: #ffd700;" id="countdown">15:00</p>
+                    </div>
+                    <div style="width: 120px; height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; overflow: hidden;">
+                        <div id="progressBar" style="width: 100%; height: 100%; background: linear-gradient(90deg, #ffd700, #00d4ff); transition: width 1s linear;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Active Signals -->
+    <section id="signals" style="padding: 80px 0; position: relative; z-index: 10;">
+        <div style="max-width: 1400px; margin: 0 auto; padding: 0 24px;">
+            <div style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: flex-end; margin-bottom: 32px;">
+                <div>
+                    <h2 class="font-orbitron" style="font-size: 36px; font-weight: 700; margin-bottom: 8px;">ACTIVE <span class="gradient-text">SIGNALS</span></h2>
+                    <p style="color: #888; font-size: 14px;">Sinyal aktif yang sedang berjalan</p>
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button onclick="setFilter('all')" class="tab-btn active" id="filterAll">ALL</button>
+                    <button onclick="setFilter('forex')" class="tab-btn" id="filterForex">FOREX</button>
+                    <button onclick="setFilter('gold')" class="tab-btn" id="filterGold">GOLD</button>
+                    <button onclick="setFilter('crypto')" class="tab-btn" id="filterCrypto">CRYPTO</button>
+                </div>
+            </div>
+            
+            <div id="signalsContainer" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 16px;">
+                <!-- Signals injected here -->
+            </div>
+            
+            <div id="noSignals" style="display: none; text-align: center; padding: 60px;">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="1" style="margin: 0 auto 16px;"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg>
+                <p style="color: #666; font-size: 18px;">Tidak ada sinyal aktif</p>
+                <p style="color: #444; font-size: 14px; margin-top: 8px;">Menunggu sinyal berikutnya...</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- History -->
+    <section id="history" style="padding: 80px 0; background: rgba(0,0,0,0.3); position: relative; z-index: 10;">
+        <div style="max-width: 1400px; margin: 0 auto; padding: 0 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px;">
+                <div>
+                    <h2 class="font-orbitron" style="font-size: 36px; font-weight: 700; margin-bottom: 8px;">SIGNAL <span class="gradient-text">HISTORY</span></h2>
+                    <p style="color: #888; font-size: 14px;">Riwayat sinyal yang telah selesai</p>
+                </div>
+                <button onclick="toggleHistory()" style="padding: 12px 24px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2); background: transparent; color: white; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 14px;">
+                    <span id="historyToggleText">Hide</span>
+                    <svg id="historyToggleIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="transition: transform 0.3s;"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+            </div>
+            
+            <div id="historyContainer" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 16px;">
+                <!-- History injected here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Performance -->
+    <section id="performance" style="padding: 80px 0; position: relative; z-index: 10;">
+        <div style="max-width: 1400px; margin: 0 auto; padding: 0 24px;">
+            <div style="text-align: center; margin-bottom: 48px;">
+                <h2 class="font-orbitron" style="font-size: 36px; font-weight: 700; margin-bottom: 8px;">TRADING <span class="gradient-text">PERFORMANCE</span></h2>
+                <p style="color: #888;">Track record real-time</p>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px;">
+                <div class="glass-card" style="padding: 32px; border-radius: 20px;">
+                    <h3 style="font-size: 14px; color: #888; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 24px;">Today's Stats</h3>
+                    <div>
+                        <div style="display: flex; justify-content: space-between; padding: 16px 0; border-bottom: 1px solid rgba(255,255,255,0.05);">
+                            <span style="color: #888; font-size: 14px;">Total Signals</span>
+                            <span class="font-orbitron" style="font-weight: 700;" id="todayTotal">0</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; padding: 16px 0; border-bottom: 1px solid rgba(255,255,255,0.05);">
+                            <span style="color: #888; font-size: 14px;">TP Hit</span>
+                            <span class="font-orbitron" style="font-weight: 700; color: #00ff88;" id="todayTP">0</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; padding: 16px 0; border-bottom: 1px solid rgba(255,255,255,0.05);">
+                            <span style="color: #888; font-size: 14px;">SL Hit</span>
+                            <span class="font-orbitron" style="font-weight: 700; color: #ff0044;" id="todaySL">0</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; padding: 20px; background: rgba(255,215,0,0.1); border: 1px solid rgba(255,215,0,0.2); border-radius: 12px; margin-top: 16px;">
+                            <span style="color: #ffd700; font-size: 14px; font-weight: 600;">Net Pips</span>
+                            <span class="font-orbitron" style="font-weight: 700; color: #ffd700; font-size: 24px;" id="todayPips">0</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="glass-card" style="padding: 32px; border-radius: 20px;">
+                    <h3 style="font-size: 14px; color: #888; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 24px;">Win Rate by Pair</h3>
+                    <div>
+                        <div style="margin-bottom: 20px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span style="font-size: 14px;">XAUUSD</span>
+                                <span class="font-orbitron" style="color: #00ff88; font-weight: 700;">92%</span>
+                            </div>
+                            <div style="height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden;">
+                                <div style="width: 92%; height: 100%; background: linear-gradient(90deg, #ffd700, #ffaa00); border-radius: 4px;"></div>
+                            </div>
+                        </div>
+                        <div style="margin-bottom: 20px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span style="font-size: 14px;">EURUSD</span>
+                                <span class="font-orbitron" style="color: #00ff88; font-weight: 700;">87%</span>
+                            </div>
+                            <div style="height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden;">
+                                <div style="width: 87%; height: 100%; background: linear-gradient(90deg, #00d4ff, #0088ff); border-radius: 4px;"></div>
+                            </div>
+                        </div>
+                        <div style="margin-bottom: 20px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span style="font-size: 14px;">GBPUSD</span>
+                                <span class="font-orbitron" style="color: #00ff88; font-weight: 700;">84%</span>
+                            </div>
+                            <div style="height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden;">
+                                <div style="width: 84%; height: 100%; background: linear-gradient(90deg, #b829dd, #7c1fa8); border-radius: 4px;"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span style="font-size: 14px;">BTCUSD</span>
+                                <span class="font-orbitron" style="color: #00ff88; font-weight: 700;">79%</span>
+                            </div>
+                            <div style="height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden;">
+                                <div style="width: 79%; height: 100%; background: linear-gradient(90deg, #ff9500, #ff5500); border-radius: 4px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="glass-card" style="padding: 32px; border-radius: 20px;">
+                    <h3 style="font-size: 14px; color: #888; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 24px;">This Week</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <div style="padding: 20px; background: rgba(0,255,136,0.1); border: 1px solid rgba(0,255,136,0.2); border-radius: 12px; text-align: center;">
+                            <p class="font-orbitron" style="font-size: 28px; font-weight: 700; color: #00ff88; margin-bottom: 4px;" id="weekWins">0</p>
+                            <p style="font-size: 11px; color: #888; text-transform: uppercase;">Wins</p>
+                        </div>
+                        <div style="padding: 20px; background: rgba(255,0,68,0.1); border: 1px solid rgba(255,0,68,0.2); border-radius: 12px; text-align: center;">
+                            <p class="font-orbitron" style="font-size: 28px; font-weight: 700; color: #ff0044; margin-bottom: 4px;" id="weekLosses">0</p>
+                            <p style="font-size: 11px; color: #888; text-transform: uppercase;">Losses</p>
+                        </div>
+                        <div style="padding: 20px; background: rgba(255,215,0,0.1); border: 1px solid rgba(255,215,0,0.2); border-radius: 12px; text-align: center;">
+                            <p class="font-orbitron" style="font-size: 28px; font-weight: 700; color: #ffd700; margin-bottom: 4px;" id="weekPending">0</p>
+                            <p style="font-size: 11px; color: #888; text-transform: uppercase;">Pending</p>
+                        </div>
+                        <div style="padding: 20px; background: rgba(0,212,255,0.1); border: 1px solid rgba(0,212,255,0.2); border-radius: 12px; text-align: center;">
+                            <p class="font-orbitron" style="font-size: 28px; font-weight: 700; color: #00d4ff; margin-bottom: 4px;" id="weekPips">0</p>
+                            <p style="font-size: 11px; color: #888; text-transform: uppercase;">Total Pips</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing -->
+    <section style="padding: 80px 0; background: rgba(0,0,0,0.3); position: relative; z-index: 10;">
+        <div style="max-width: 1400px; margin: 0 auto; padding: 0 24px;">
+            <div style="text-align: center; margin-bottom: 48px;">
+                <h2 class="font-orbitron" style="font-size: 36px; font-weight: 700; margin-bottom: 8px;">VIP <span class="gradient-text">MEMBERSHIP</span></h2>
+                <p style="color: #888;">Pilih paket dan bayar via QRIS atau DANA</p>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; max-width: 1000px; margin: 0 auto;">
+                <div class="glass-card" style="padding: 32px; border-radius: 20px;">
+                    <h3 class="font-orbitron" style="font-size: 20px; margin-bottom: 4px;">FREE</h3>
+                    <p style="color: #888; font-size: 14px; margin-bottom: 24px;">Untuk pemula</p>
+                    <div style="margin-bottom: 32px;">
+                        <span class="font-orbitron" style="font-size: 40px; font-weight: 700;">$0</span>
+                        <span style="color: #888;">/month</span>
+                    </div>
+                    <ul style="list-style: none; margin-bottom: 32px;">
+                        <li style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px; font-size: 14px; color: #ccc;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00ff88" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            Delayed signals (30 min)
+                        </li>
+                        <li style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px; font-size: 14px; color: #ccc;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00ff88" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            2-3 Signals per day
+                        </li>
+                    </ul>
+                    <button style="width: 100%; padding: 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2); background: transparent; color: white; font-weight: 600; cursor: pointer; font-size: 15px;">Get Started</button>
+                </div>
+                
+                <div class="glass-card" style="padding: 32px; border-radius: 20px; border: 2px solid rgba(255,215,0,0.3); transform: scale(1.05); position: relative;">
+                    <div style="position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: linear-gradient(90deg, #ffd700, #ffaa00); color: #000; padding: 6px 16px; border-radius: 20px; font-size: 12px; font-weight: 700;">POPULAR</div>
+                    <h3 class="font-orbitron" style="font-size: 20px; margin-bottom: 4px; color: #ffd700;">PRO TRADER</h3>
+                    <p style="color: #888; font-size: 14px; margin-bottom: 24px;">Real-time signals</p>
+                    <div style="margin-bottom: 32px;">
+                        <span class="font-orbitron" style="font-size: 40px; font-weight: 700; background: linear-gradient(135deg, #ffd700, #ffaa00); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">$49</span>
+                        <span style="color: #888;">/month</span>
+                    </div>
+                    <ul style="list-style: none; margin-bottom: 32px;">
+                        <li style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px; font-size: 14px; color: #ccc;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00ff88" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            Instant signals
+                        </li>
+                        <li style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px; font-size: 14px; color: #ccc;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00ff88" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            All pairs included
+                        </li>
+                        <li style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px; font-size: 14px; color: #ccc;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00ff88" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            Telegram alerts
+                        </li>
+                    </ul>
+                    <button onclick="openModal(49)" class="btn-gold" style="width: 100%; padding: 16px; border-radius: 12px; font-weight: 700; color: #000; cursor: pointer; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+                        Subscribe Now
+                    </button>
+                </div>
+                
+                <div class="glass-card" style="padding: 32px; border-radius: 20px;">
+                    <h3 class="font-orbitron" style="font-size: 20px; margin-bottom: 4px; color: #b829dd;">VIP ELITE</h3>
+                    <p style="color: #888; font-size: 14px; margin-bottom: 24px;">Full features</p>
+                    <div style="margin-bottom: 32px;">
+                        <span class="font-orbitron" style="font-size: 40px; font-weight: 700; color: #b829dd;">$99</span>
+                        <span style="color: #888;">/month</span>
+                    </div>
+                    <ul style="list-style: none; margin-bottom: 32px;">
+                        <li style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px; font-size: 14px; color: #ccc;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00ff88" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            Everything in Pro
+                        </li>
+                        <li style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px; font-size: 14px; color: #ccc;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00ff88" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            1-on-1 coaching
+                        </li>
+                    </ul>
+                    <button onclick="openModal(99)" style="width: 100%; padding: 16px; border-radius: 12px; border: 1px solid rgba(184,41,221,0.3); background: transparent; color: white; font-weight: 600; cursor: pointer; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+                        Go VIP
+                    </button>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 40px;">
+                <p style="color: #888; margin-bottom: 16px; font-size: 14px;">Metode Pembayaran:</p>
+                <div style="display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;">
+                    <div style="display: flex; align-items: center; gap: 8px; padding: 12px 24px; background: rgba(255,255,255,0.05); border-radius: 30px; border: 1px solid rgba(255,255,255,0.1);">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffd700" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><rect x="7" y="7" width="3" height="3"></rect><rect x="14" y="7" width="3" height="3"></rect><rect x="7" y="14" width="3" height="3"></rect><rect x="14" y="14" width="3" height="3"></rect></svg>
+                        <span style="font-size: 14px; font-weight: 600;">QRIS</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px; padding: 12px 24px; background: rgba(0,129,255,0.1); border-radius: 30px; border: 1px solid rgba(0,129,255,0.3);">
+                        <div style="width: 20px; height: 20px; background: #0081FF; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 900; font-size: 12px;">D</div>
+                        <span style="font-size: 14px; font-weight: 600; color: #0081FF;">DANA</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section style="padding: 100px 24px; text-align: center; position: relative; z-index: 10;">
+        <h2 class="font-orbitron" style="font-size: clamp(32px, 6vw, 56px); font-weight: 700; margin-bottom: 24px;">SIAP UNTUK <span class="gradient-text">PROFIT?</span></h2>
+        <p style="color: #888; font-size: 18px; margin-bottom: 40px; max-width: 500px; margin-left: auto; margin-right: auto;">Bergabung dengan ribuan trader yang menggunakan Signal by Ell</p>
+        <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
+            <button onclick="openModal(49)" class="btn-gold" style="padding: 18px 36px; border-radius: 30px; font-weight: 700; color: #000; font-size: 16px; display: flex; align-items: center; gap: 8px;">
+                START NOW
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            </button>
+            <a href="https://wa.me/6285624641506" target="_blank" style="padding: 18px 36px; border-radius: 30px; border: 1px solid rgba(255,255,255,0.2); background: transparent; color: white; font-weight: 600; font-size: 16px; text-decoration: none; display: flex; align-items: center; gap: 8px;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                Chat Admin
+            </a>
+        </div>
+        <p style="margin-top: 24px; font-size: 14px; color: #666;">Admin: 0856-2464-1506 (Ravael)</p>
+    </section>
+
+    <!-- Footer -->
+    <footer style="border-top: 1px solid rgba(255,255,255,0.1); padding: 60px 24px 24px; position: relative; z-index: 10;">
+        <div style="max-width: 1400px; margin: 0 auto;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 40px; margin-bottom: 40px;">
+                <div>
+                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+                        <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #ffd700, #ffaa00); border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                            <span class="font-orbitron" style="font-weight: 900; color: #000;">E</span>
+                        </div>
+                        <span class="font-orbitron" style="font-size: 18px; font-weight: 700;">SIGNAL BY ELL</span>
+                    </div>
+                    <p style="color: #666; font-size: 14px; line-height: 1.6; margin-bottom: 16px;">Platform sinyal trading otomatis dengan pembayaran QRIS & DANA.</p>
+                    <div style="display: flex; gap: 12px;">
+                        <a href="#" style="width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center; color: white; transition: 0.3s;" onmouseover="this.style.background='rgba(255,215,0,0.2)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                        </a>
+                        <a href="#" style="width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center; color: white; transition: 0.3s;" onmouseover="this.style.background='rgba(255,215,0,0.2)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"></path></svg>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 style="font-size: 14px; color: #ffd700; margin-bottom: 16px; text-transform: uppercase; letter-spacing: 1px;">Menu</h4>
+                    <ul style="list-style: none;">
+                        <li style="margin-bottom: 10px;"><a href="#signals" style="color: #888; text-decoration: none; font-size: 14px; transition: 0.3s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#888'">Live Signals</a></li>
+                        <li style="margin-bottom: 10px;"><a href="#history" style="color: #888; text-decoration: none; font-size: 14px; transition: 0.3s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#888'">History</a></li>
+                        <li style="margin-bottom: 10px;"><a href="#performance" style="color: #888; text-decoration: none; font-size: 14px; transition: 0.3s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#888'">Performance</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 style="font-size: 14px; color: #ffd700; margin-bottom: 16px; text-transform: uppercase; letter-spacing: 1px;">Contact</h4>
+                    <ul style="list-style: none;">
+                        <li style="margin-bottom: 10px; color: #888; font-size: 14px;">Ravael Afrilianto</li>
+                        <li style="margin-bottom: 10px; color: #888; font-size: 14px;">Cirebon, Jawa Barat</li>
+                        <li style="margin-bottom: 10px;">
+                            <a href="https://wa.me/6285624641506" target="_blank" style="color: #00ff88; text-decoration: none; font-size: 14px; display: flex; align-items: center; gap: 6px;">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                                0856-2464-1506
+                            </a>
+                        </li>
+                        <li style="color: #888; font-size: 14px; display: flex; align-items: center; gap: 6px;">
+                            <span style="width: 16px; height: 16px; background: #0081FF; border-radius: 3px; display: flex; align-items: center; justify-content: center; color: white; font-size: 9px; font-weight: 900;">D</span>
+                            DANA: 0856-2464-1506
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;">
+                <p style="color: #555; font-size: 13px;">© 2024 Signal by Ell. All rights reserved.</p>
+                <p style="color: #555; font-size: 13px; display: flex; align-items: center; gap: 6px;">
+                    Made with <svg width="14" height="14" viewBox="0 0 24 24" fill="#ff0044" stroke="#ff0044" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg> in Indonesia
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // State
+        let activeSignals = [];
+        let signalHistory = [];
+        let currentFilter = 'all';
+        let countdown = 900;
+        let currentPrice = 49;
+        let historyVisible = true;
+        
+        // Pairs
+        const pairs = [
+            { symbol: 'XAUUSD', name: 'Gold Spot', emoji: '🥇', type: 'gold', volatility: 0.02 },
+            { symbol: 'BTCUSD', name: 'Bitcoin', emoji: '₿', type: 'crypto', volatility: 0.025 },
+            { symbol: 'EURUSD', name: 'Euro vs Dollar', emoji: '💶', type: 'forex', volatility: 0.0015 },
+            { symbol: 'GBPUSD', name: 'Pound vs Dollar', emoji: '💷', type: 'forex', volatility: 0.0018 },
+            { symbol: 'USDJPY', name: 'Dollar vs Yen', emoji: '💴', type: 'forex', volatility: 0.002 }
+        ];
+        
+        // Prices
+        const prices = {
+            XAUUSD: 2654.32,
+            BTCUSD: 67432.80,
+            EURUSD: 1.0845,
+            GBPUSD: 1.2634,
+            USDJPY: 149.82
+        };
+        
+        // Modal
+        function openModal(amount) {
+            currentPrice = amount;
+            document.getElementById('qrisAmount').textContent = '$' + amount + '.00';
+            document.getElementById('danaAmount').textContent = '$' + amount + '.00';
+            document.getElementById('paymentModal').classList.add('active');
+        }
+        
+        function closeModal() {
+            document.getElementById('paymentModal').classList.remove('active');
+        }
+        
+        function switchTab(tab) {
+            document.querySelectorAll('.payment-tab').forEach(t => t.classList.remove('active'));
+            document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add('active');
+            
+            document.getElementById('contentQris').classList.add('hidden');
+            document.getElementById('contentDana').classList.add('hidden');
+            document.getElementById('content' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.remove('hidden');
+        }
+        
+        function copyNumber() {
+            navigator.clipboard.writeText('085624641506').then(() => {
+                document.getElementById('copyText').textContent = 'Tersalin!';
+                setTimeout(() => {
+                    document.getElementById('copyText').textContent = 'Salin Nomor';
+                }, 2000);
+            });
+        }
+        
+        function confirmPayment() {
+            showNotification('Terima kasih! Mengalihkan ke WhatsApp...');
+            setTimeout(() => {
+                window.open('https://wa.me/6285624641506?text=Halo%20Ravael,%20saya%20sudah%20melakukan%20pembayaran%20$' + currentPrice + '%20untuk%20Signal%20by%20ELL', '_blank');
+            }, 1500);
+            closeModal();
+        }
+        
+        // Mobile menu
+        function toggleMobileMenu() {
+            document.getElementById('mobileMenu').classList.toggle('open');
+        }
+        
+        // Notification
+        function showNotification(message) {
+            const notif = document.getElementById('notification');
+            notif.textContent = message;
+            notif.classList.add('show');
+            setTimeout(() => notif.classList.remove('show'), 3000);
+        }
+        
+        // Generate signal
+        function generateSignal() {
+            const pair = pairs[Math.floor(Math.random() * pairs.length)];
+            const type = Math.random() > 0.5 ? 'BUY' : 'SELL';
+            const entry = prices[pair.symbol];
+            const volatility = entry * pair.volatility;
+            
+            const signal = {
+                id: Date.now(),
+                pair: pair.symbol,
+                pairName: pair.name,
+                emoji: pair.emoji,
+                type: type,
+                typeCategory: pair.type,
+                entry: entry,
+                tp1: type === 'BUY' ? entry + volatility : entry - volatility,
+                tp2: type === 'BUY' ? entry + (volatility * 2) : entry - (volatility * 2),
+                sl: type === 'BUY' ? entry - (volatility * 0.5) : entry + (volatility * 0.5),
+                currentPrice: entry,
+                pips: 0,
+                createdAt: new Date(),
+                status: 'active'
+            };
+            
+            activeSignals.push(signal);
+            renderSignals();
+            updateStats();
+            showNotification('Sinyal baru: ' + type + ' ' + pair.symbol);
+        }
+        
+        // Check TP/SL
+        function checkTPSL() {
+            let moved = false;
+            
+            for (let i = activeSignals.length - 1; i >= 0; i--) {
+                const signal = activeSignals[i];
+                const current = prices[signal.pair];
+                const isBuy = signal.type === 'BUY';
+                
+                signal.currentPrice = current;
+                const pipDiff = isBuy ? current - signal.entry : signal.entry - current;
+                signal.pips = Math.round(pipDiff * (signal.pair === 'XAUUSD' || signal.pair === 'BTCUSD' ? 100 : 10000));
+                
+                let hit = null;
+                if ((isBuy && current >= signal.tp1) || (!isBuy && current <= signal.tp1)) hit = 'tp1';
+                else if ((isBuy && current >= signal.tp2) || (!isBuy && current <= signal.tp2)) hit = 'tp2';
+                else if ((isBuy && current <= signal.sl) || (!isBuy && current >= signal.sl)) hit = 'sl';
+                
+                if (hit) {
+                    signal.result = hit;
+                    signal.closedAt = new Date();
+                    signal.finalPips = hit === 'sl' ? -Math.abs(signal.pips) : Math.abs(signal.pips);
+                    signalHistory.unshift(signal);
+                    activeSignals.splice(i, 1);
+                    moved = true;
+                    showNotification(signal.pair + ' ' + hit.toUpperCase() + ' HIT! ' + signal.finalPips + ' pips');
+                }
+            }
+            
+            if (moved) {
+                renderSignals();
+                renderHistory();
+                updateStats();
+            } else {
+                renderSignals();
+            }
+        }
+        
+        // Format price
+        function formatPrice(pair, price) {
+            if (pair === 'XAUUSD') return '$' + price.toFixed(2);
+            if (pair === 'BTCUSD') return '$' + price.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            return price.toFixed(4);
+        }
+        
+        // Time ago
+        function timeAgo(date) {
+            const seconds = Math.floor((new Date() - date) / 1000);
+            if (seconds < 60) return seconds + 's ago';
+            if (seconds < 3600) return Math.floor(seconds / 60) + 'm ago';
+            return Math.floor(seconds / 3600) + 'h ago';
+        }
+        
+        // Render signals
+        function renderSignals() {
+            const container = document.getElementById('signalsContainer');
+            const noSignals = document.getElementById('noSignals');
+            
+            const filtered = currentFilter === 'all' 
+                ? activeSignals 
+                : activeSignals.filter(s => s.typeCategory === currentFilter);
+            
+            if (filtered.length === 0) {
+                container.innerHTML = '';
+                noSignals.style.display = 'block';
+                return;
+            }
+            
+            noSignals.style.display = 'none';
+            container.innerHTML = filtered.map(s => `
+                <div class="glass-card signal-active" style="padding: 24px; border-radius: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div style="width: 56px; height: 56px; background: rgba(255,215,0,0.1); border: 1px solid rgba(255,215,0,0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px;">
+                                ${s.emoji}
+                            </div>
+                            <div>
+                                <h3 class="font-orbitron" style="font-size: 18px; font-weight: 700;">${s.pair}</h3>
+                                <p style="font-size: 13px; color: #888;">${s.pairName}</p>
+                            </div>
+                        </div>
+                        <span class="badge-${s.type === 'BUY' ? 'buy' : 'sell'}" style="padding: 6px 16px; border-radius: 20px; font-size: 12px; font-weight: 700;">
+                            ${s.type}
+                        </span>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
+                        <div style="padding: 16px; background: rgba(0,0,0,0.3); border-radius: 12px;">
+                            <p style="font-size: 11px; color: #666; margin-bottom: 4px; text-transform: uppercase;">Entry</p>
+                            <p class="font-orbitron" style="font-size: 18px; font-weight: 700;">${formatPrice(s.pair, s.entry)}</p>
+                        </div>
+                        <div style="padding: 16px; background: rgba(0,0,0,0.3); border-radius: 12px;">
+                            <p style="font-size: 11px; color: #666; margin-bottom: 4px; text-transform: uppercase;">Current</p>
+                            <p class="font-orbitron" style="font-size: 18px; font-weight: 700; color: ${s.pips >= 0 ? '#00ff88' : '#ff0044'};">${s.pips >= 0 ? '+' : ''}${s.pips} pips</p>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-bottom: 16px;">
+                        <div style="display: flex; justify-content: space-between; padding: 12px; background: rgba(0,255,136,0.05); border: 1px solid rgba(0,255,136,0.2); border-radius: 8px; margin-bottom: 8px;">
+                            <span style="font-size: 13px; color: #888;">TP 1</span>
+                            <span class="font-orbitron" style="font-weight: 700; color: #00ff88;">${formatPrice(s.pair, s.tp1)}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; padding: 12px; background: rgba(0,255,136,0.05); border: 1px solid rgba(0,255,136,0.2); border-radius: 8px; margin-bottom: 8px;">
+                            <span style="font-size: 13px; color: #888;">TP 2</span>
+                            <span class="font-orbitron" style="font-weight: 700; color: #00ff88;">${formatPrice(s.pair, s.tp2)}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; padding: 12px; background: rgba(255,0,68,0.05); border: 1px solid rgba(255,0,68,0.2); border-radius: 8px;">
+                            <span style="font-size: 13px; color: #888;">SL</span>
+                            <span class="font-orbitron" style="font-weight: 700; color: #ff0044;">${formatPrice(s.pair, s.sl)}</span>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.1);">
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            <div style="width: 8px; height: 8px; background: #00ff88; border-radius: 50%; animation: pulse 2s infinite;"></div>
+                            <span style="font-size: 12px; color: #888;">Active</span>
+                        </div>
+                        <span style="font-size: 12px; color: #666;">${timeAgo(s.createdAt)}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Render history
+        function renderHistory() {
+            const container = document.getElementById('historyContainer');
+            
+            if (signalHistory.length === 0) {
+                container.innerHTML = '<p style="color: #666; text-align: center; padding: 40px;">Belum ada riwayat sinyal</p>';
+                return;
+            }
+            
+            container.innerHTML = signalHistory.slice(0, 10).map(s => `
+                <div class="glass-card ${s.result === 'sl' ? 'signal-closed-sl' : 'signal-closed-tp'}" style="padding: 20px; border-radius: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="width: 40px; height: 40px; background: rgba(255,255,255,0.05); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px;">
+                                ${s.emoji}
+                            </div>
+                            <div>
+                                <h4 class="font-orbitron" style="font-size: 16px; font-weight: 700; color: ${s.result === 'sl' ? '#ff0044' : '#00ff88'};">${s.pair}</h4>
+                                <p style="font-size: 12px; color: #888;">${s.type}</p>
+                            </div>
+                        </div>
+                        <span style="padding: 4px 12px; border-radius: 12px; font-size: 11px; font-weight: 700; text-transform: uppercase; background: ${s.result === 'sl' ? 'rgba(255,0,68,0.2)' : 'rgba(0,255,136,0.2)'}; color: ${s.result === 'sl' ? '#ff0044' : '#00ff88'}; border: 1px solid ${s.result === 'sl' ? 'rgba(255,0,68,0.3)' : 'rgba(0,255,136,0.3)'};">
+                            ${s.result.toUpperCase()}
+                        </span>
+                    </div>
+                    
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: rgba(0,0,0,0.2); border-radius: 8px; margin-bottom: 12px;">
+                        <span style="font-size: 13px; color: #888;">Result</span>
+                        <span class="font-orbitron" style="font-size: 20px; font-weight: 700; color: ${s.finalPips >= 0 ? '#00ff88' : '#ff0044'};">
+                            ${s.finalPips >= 0 ? '+' : ''}${s.finalPips} PIPS
+                        </span>
+                    </div>
+                    
+                    <div style="display: flex; justify-content: space-between; font-size: 12px; color: #666;">
+                        <span>Entry: ${formatPrice(s.pair, s.entry)}</span>
+                        <span>${timeAgo(s.closedAt)}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Filter
+        function setFilter(type) {
+            currentFilter = type;
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('filter' + type.charAt(0).toUpperCase() + type.slice(1)).classList.add('active');
+            renderSignals();
+        }
+        
+        // Toggle history
+        function toggleHistory() {
+            historyVisible = !historyVisible;
+            const container = document.getElementById('historyContainer');
+            const btnText = document.getElementById('historyToggleText');
+            const btnIcon = document.getElementById('historyToggleIcon');
+            
+            if (historyVisible) {
+                container.style.display = 'grid';
+                btnText.textContent = 'Hide';
+                btnIcon.style.transform = 'rotate(0deg)';
+            } else {
+                container.style.display = 'none';
+                btnText.textContent = 'Show';
+                btnIcon.style.transform = 'rotate(180deg)';
+            }
+        }
+        
+        // Update stats
+        function updateStats() {
+            document.getElementById('statTotal').textContent = activeSignals.length + signalHistory.length;
+            document.getElementById('statActive').textContent = activeSignals.length;
+            
+            const today = new Date();
+            const todaySignals = signalHistory.filter(s => {
+                const d = new Date(s.closedAt);
+                return d.getDate() === today.getDate() && d.getMonth() === today.getMonth();
+            });
+            
+            const todayTP = todaySignals.filter(s => s.result !== 'sl').length;
+            const todaySL = todaySignals.filter(s => s.result === 'sl').length;
+            const todayPips = todaySignals.reduce((sum, s) => sum + s.finalPips, 0);
+            
+            document.getElementById('todayTotal').textContent = todayTP + todaySL;
+            document.getElementById('todayTP').textContent = todayTP;
+            document.getElementById('todaySL').textContent = todaySL;
+            document.getElementById('todayPips').textContent = (todayPips >= 0 ? '+' : '') + todayPips;
+            
+            document.getElementById('weekWins').textContent = signalHistory.filter(s => s.result !== 'sl').length;
+            document.getElementById('weekLosses').textContent = signalHistory.filter(s => s.result === 'sl').length;
+            document.getElementById('weekPending').textContent = activeSignals.length;
+            document.getElementById('weekPips').textContent = signalHistory.reduce((sum, s) => sum + s.finalPips, 0);
+        }
+        
+        // Update prices
+        function updatePrices() {
+            Object.keys(prices).forEach(pair => {
+                const volatility = prices[pair] * 0.001;
+                prices[pair] += (Math.random() - 0.5) * volatility;
+            });
+            checkTPSL();
+        }
+        
+        // Countdown
+        function updateCountdown() {
+            countdown--;
+            if (countdown <= 0) {
+                generateSignal();
+                countdown = 900;
+            }
+            
+            const minutes = Math.floor(countdown / 60);
+            const seconds = countdown % 60;
+            document.getElementById('countdown').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            const progress = (countdown / 900) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+        
+        // Init
+        setInterval(updateCountdown, 1000);
+        setInterval(updatePrices, 2000);
+        
+        // Generate initial signals
+        setTimeout(() => generateSignal(), 1000);
+        setTimeout(() => generateSignal(), 3000);
+        
+        // Close modal on outside click
+        document.getElementById('paymentModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('paymentModal')) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
